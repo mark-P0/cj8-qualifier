@@ -2,6 +2,10 @@ from enum import Enum
 from typing import Any, Iterable, List, Literal, Optional, Union
 
 
+def join(*strings: str, sep=" "):
+    return sep.join(strings)
+
+
 class TableChar(Enum):
     """
     ```
@@ -102,8 +106,42 @@ class TableColumn:
         return len(self.longest_item)
 
 
-def join(*strings: str, sep=" "):
-    return sep.join(strings)
+class TableLine:
+    @classmethod
+    def full_width(
+        cls,
+        *,
+        left: TableChar,
+        horizontal: TableChar,
+        intersection: TableChar,
+        right: TableChar,
+        horizontal_widths: Iterable[int],
+    ):
+        line = join(
+            str(left),
+            join(
+                *(str(horizontal) * width for width in horizontal_widths),
+                sep=str(intersection),
+            ),
+            str(right),
+            sep="",
+        )
+
+        return line
+
+    @classmethod
+    def combined(cls, padded_items_iter: Iterable[str]):
+        line = join(
+            str(TableChar.VERTICAL),
+            join(
+                *padded_items_iter,
+                sep=f" {TableChar.VERTICAL} ",
+            ),
+            str(TableChar.VERTICAL),
+            sep=" ",
+        )
+
+        return line
 
 
 def make_table(
@@ -131,53 +169,27 @@ def make_table(
         )
         for column, label in zip(columns, labels_for_column_objs)
     ]
+    horizontal_line_widths = [column.width + column.padding for column in column_objs]
 
-    def get_full_width_line(
-        *, left: str, horizontal: str, intersection: str, right: str
-    ):
-        line = join(
-            left,
-            join(
-                *(
-                    horizontal * (column.width + column.padding)
-                    for column in column_objs
-                ),
-                sep=intersection,
-            ),
-            right,
-            sep="",
-        )
-
-        return line
-
-    def get_combined_line(padded_items_iter: Iterable[str]):
-        line = join(
-            str(TableChar.VERTICAL),
-            join(
-                *padded_items_iter,
-                sep=f" {TableChar.VERTICAL} ",
-            ),
-            str(TableChar.VERTICAL),
-            sep=" ",
-        )
-
-        return line
-
-    top_line = get_full_width_line(
-        left=str(TableChar.TOP_LEFT),
-        horizontal=str(TableChar.HORIZONTAL),
-        intersection=str(TableChar.TOP_MIDDLE),
-        right=str(TableChar.TOP_RIGHT),
+    top_line = TableLine.full_width(
+        left=TableChar.TOP_LEFT,
+        horizontal=TableChar.HORIZONTAL,
+        intersection=TableChar.TOP_MIDDLE,
+        right=TableChar.TOP_RIGHT,
+        horizontal_widths=horizontal_line_widths,
     )
-    bottom_line = get_full_width_line(
-        left=str(TableChar.BOTTOM_LEFT),
-        horizontal=str(TableChar.HORIZONTAL),
-        intersection=str(TableChar.BOTTOM_MIDDLE),
-        right=str(TableChar.BOTTOM_RIGHT),
+    bottom_line = TableLine.full_width(
+        left=TableChar.BOTTOM_LEFT,
+        horizontal=TableChar.HORIZONTAL,
+        intersection=TableChar.BOTTOM_MIDDLE,
+        right=TableChar.BOTTOM_RIGHT,
+        horizontal_widths=horizontal_line_widths,
     )
 
     row_lines = (
-        get_combined_line(column.get_padded_item(key=row_idx) for column in column_objs)
+        TableLine.combined(
+            column.get_padded_item(key=row_idx) for column in column_objs
+        )
         for row_idx, _ in enumerate(rows)
     )
 
@@ -185,14 +197,15 @@ def make_table(
         yield top_line
 
         if labels is not None:
-            header_line = get_combined_line(
+            header_line = TableLine.combined(
                 column.get_padded_item(key="label") for column in column_objs
             )
-            header_bottom_line = get_full_width_line(
-                left=str(TableChar.CENTER_LEFT),
-                horizontal=str(TableChar.HORIZONTAL),
-                intersection=str(TableChar.CENTER),
-                right=str(TableChar.CENTER_RIGHT),
+            header_bottom_line = TableLine.full_width(
+                left=TableChar.CENTER_LEFT,
+                horizontal=TableChar.HORIZONTAL,
+                intersection=TableChar.CENTER,
+                right=TableChar.CENTER_RIGHT,
+                horizontal_widths=horizontal_line_widths,
             )
 
             yield header_line
