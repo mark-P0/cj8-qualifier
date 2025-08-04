@@ -144,6 +144,87 @@ class TableLine:
         return line
 
 
+class Table:
+    def __init__(
+        self,
+        rows: List[List[Any]],
+        labels: Optional[List[Any]] = None,
+        centered: bool = False,
+    ):
+        self.rows = rows
+        self.labels = labels
+
+        self.columns = [*zip(*rows)]
+        self.column_objs = [
+            TableColumn(
+                rows=column, label=label, alignment="center" if centered else "left"
+            )
+            for column, label in zip(self.columns, self.column_obj_labels)
+        ]
+        self.horizontal_line_widths = [
+            column.width + column.padding for column in self.column_objs
+        ]
+
+    def __str__(self):
+        return join(*self.__generate_lines(), sep="\n")
+
+    def __generate_lines(self):
+        yield self.top_line
+
+        if self.labels is not None:
+            header_line = TableLine.combined(
+                column.get_padded_item(key="label") for column in self.column_objs
+            )
+            header_bottom_line = TableLine.full_width(
+                left=TableChar.CENTER_LEFT,
+                horizontal=TableChar.HORIZONTAL,
+                intersection=TableChar.CENTER,
+                right=TableChar.CENTER_RIGHT,
+                horizontal_widths=self.horizontal_line_widths,
+            )
+
+            yield header_line
+            yield header_bottom_line
+
+        yield from self.row_lines
+
+        yield self.bottom_line
+
+    @property
+    def column_obj_labels(self):
+        if self.labels is None:
+            return [None] * len(self.columns)
+
+        return [str(label) for label in self.labels]
+
+    @property
+    def top_line(self):
+        return TableLine.full_width(
+            left=TableChar.TOP_LEFT,
+            horizontal=TableChar.HORIZONTAL,
+            intersection=TableChar.TOP_MIDDLE,
+            right=TableChar.TOP_RIGHT,
+            horizontal_widths=self.horizontal_line_widths,
+        )
+
+    @property
+    def bottom_line(self):
+        return TableLine.full_width(
+            left=TableChar.BOTTOM_LEFT,
+            horizontal=TableChar.HORIZONTAL,
+            intersection=TableChar.BOTTOM_MIDDLE,
+            right=TableChar.BOTTOM_RIGHT,
+            horizontal_widths=self.horizontal_line_widths,
+        )
+
+    @property
+    def row_lines(self):
+        for row_idx, _ in enumerate(self.rows):
+            yield TableLine.combined(
+                column.get_padded_item(key=row_idx) for column in self.column_objs
+            )
+
+
 def make_table(
     rows: List[List[Any]], labels: Optional[List[Any]] = None, centered: bool = False
 ) -> str:
@@ -155,69 +236,9 @@ def make_table(
     :return: A table representing the rows passed in.
     """
 
-    columns: list[tuple[str]] = [*zip(*rows)]
+    table = Table(rows, labels, centered)
 
-    labels_for_column_objs = labels
-    if labels is None:
-        labels_for_column_objs = [None] * len(columns)
-    else:
-        labels_for_column_objs = [str(label) for label in labels]
-
-    column_objs = [
-        TableColumn(
-            rows=column, label=label, alignment="center" if centered else "left"
-        )
-        for column, label in zip(columns, labels_for_column_objs)
-    ]
-    horizontal_line_widths = [column.width + column.padding for column in column_objs]
-
-    top_line = TableLine.full_width(
-        left=TableChar.TOP_LEFT,
-        horizontal=TableChar.HORIZONTAL,
-        intersection=TableChar.TOP_MIDDLE,
-        right=TableChar.TOP_RIGHT,
-        horizontal_widths=horizontal_line_widths,
-    )
-    bottom_line = TableLine.full_width(
-        left=TableChar.BOTTOM_LEFT,
-        horizontal=TableChar.HORIZONTAL,
-        intersection=TableChar.BOTTOM_MIDDLE,
-        right=TableChar.BOTTOM_RIGHT,
-        horizontal_widths=horizontal_line_widths,
-    )
-
-    row_lines = (
-        TableLine.combined(
-            column.get_padded_item(key=row_idx) for column in column_objs
-        )
-        for row_idx, _ in enumerate(rows)
-    )
-
-    def generate_lines():
-        yield top_line
-
-        if labels is not None:
-            header_line = TableLine.combined(
-                column.get_padded_item(key="label") for column in column_objs
-            )
-            header_bottom_line = TableLine.full_width(
-                left=TableChar.CENTER_LEFT,
-                horizontal=TableChar.HORIZONTAL,
-                intersection=TableChar.CENTER,
-                right=TableChar.CENTER_RIGHT,
-                horizontal_widths=horizontal_line_widths,
-            )
-
-            yield header_line
-            yield header_bottom_line
-
-        yield from row_lines
-
-        yield bottom_line
-
-    table = join(*generate_lines(), sep="\n")
-
-    return table
+    return str(table)
 
 
 def example1():
