@@ -1,8 +1,6 @@
 from enum import Enum
 from typing import Any, Iterable, List, Literal, Optional, Union
 
-Alignment = Literal["left", "right", "center"]
-
 
 class TableChar(Enum):
     """
@@ -28,12 +26,20 @@ class TableChar(Enum):
 
 
 class TableColumn:
-    def __init__(self, rows: Iterable[Any], label: Optional[Any] = None):
+    def __init__(
+        self,
+        *,
+        rows: Iterable[Any],
+        label: Optional[Any] = None,
+        alignment: Literal["left", "right", "center"],
+    ):
         self.rows = [str(row) for row in rows]
 
         self.label = None
         if label is not None:
             self.label = str(label)
+
+        self.alignment = alignment
 
     def __repr__(self):
         delimited_rows = ", ".join(self.rows)
@@ -53,15 +59,14 @@ class TableColumn:
     def __pad_string(
         self,
         string: str,
-        alignment: Alignment,
     ):
-        if alignment == "left":
+        if self.alignment == "left":
             return string.ljust(self.width)
 
-        if alignment == "right":
+        if self.alignment == "right":
             return string.rjust(self.width)
 
-        if alignment == "center":
+        if self.alignment == "center":
             return string.center(self.width)
 
         raise ValueError("Unsupported alignment")
@@ -70,7 +75,6 @@ class TableColumn:
         self,
         *,
         key: Union[int, Literal["label"]],
-        alignment: Alignment = "left",
     ):
         item = None
         if key == "label":
@@ -83,8 +87,7 @@ class TableColumn:
         if item is None:
             raise ValueError("Item not found")
 
-        if alignment is not None:
-            item = self.__pad_string(item, alignment)
+        item = self.__pad_string(item)
 
         return item
 
@@ -122,14 +125,12 @@ def make_table(
 
     column_objs = [
         TableColumn(
-            rows=column,
-            label=label,
+            rows=column, label=label, alignment="center" if centered else "left"
         )
         for column, label in zip(columns, labels_for_column_objs)
     ]
 
     COLUMN_PADDING = 2
-    COLUMN_ALIGNMENT: Alignment = "center" if centered else "left"
 
     def get_full_width_line(
         *, left: str, horizontal: str, intersection: str, right: str
@@ -176,10 +177,7 @@ def make_table(
     )
 
     row_lines = (
-        get_combined_line(
-            column.get_padded_item(key=row_idx, alignment=COLUMN_ALIGNMENT)
-            for column in column_objs
-        )
+        get_combined_line(column.get_padded_item(key=row_idx) for column in column_objs)
         for row_idx, _ in enumerate(rows)
     )
 
@@ -188,8 +186,7 @@ def make_table(
 
         if labels is not None:
             header_line = get_combined_line(
-                column.get_padded_item(key="label", alignment=COLUMN_ALIGNMENT)
-                for column in column_objs
+                column.get_padded_item(key="label") for column in column_objs
             )
             header_bottom_line = get_full_width_line(
                 left=str(TableChar.CENTER_LEFT),
