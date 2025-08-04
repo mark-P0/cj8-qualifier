@@ -1,5 +1,4 @@
 from enum import Enum
-from pprint import pprint
 from typing import Any, Iterable, List, Literal, Optional, Union
 
 Alignment = Literal["left", "right", "center"]
@@ -132,10 +131,6 @@ def make_table(
 
     columns: list[tuple[str]] = [*zip(*rows)]
 
-    print(f"{rows=}")
-    print(f"{columns=}")
-    print(f"{labels=}")
-
     labels_for_column_objs = labels
     if labels is None:
         labels_for_column_objs = [None] * len(columns)
@@ -149,7 +144,6 @@ def make_table(
         )
         for column, label in zip(columns, labels_for_column_objs)
     ]
-    pprint(column_objs)
 
     COLUMN_PADDING = 2
     COLUMN_ALIGNMENT: Alignment = "center" if centered else "left"
@@ -236,8 +230,6 @@ def make_table(
         yield bottom_line
 
     table = join(*generate_lines(), sep="\n")
-
-    print(table)
 
     return table
 
