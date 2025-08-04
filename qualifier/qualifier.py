@@ -172,19 +172,8 @@ class Table:
         yield self.top_line
 
         if self.labels is not None:
-            header_line = TableLine.combined(
-                column.get_padded_item(key="label") for column in self.column_objs
-            )
-            header_bottom_line = TableLine.full_width(
-                left=TableChar.CENTER_LEFT,
-                horizontal=TableChar.HORIZONTAL,
-                intersection=TableChar.CENTER,
-                right=TableChar.CENTER_RIGHT,
-                horizontal_widths=self.__horizontal_line_widths,
-            )
-
-            yield header_line
-            yield header_bottom_line
+            yield self.label_line
+            yield self.label_bottom_line
 
         yield from self.row_lines
 
@@ -215,6 +204,22 @@ class Table:
             intersection=TableChar.BOTTOM_MIDDLE,
             right=TableChar.BOTTOM_RIGHT,
             horizontal_widths=self.__horizontal_line_widths,
+        )
+
+    @property
+    def label_bottom_line(self):
+        return TableLine.full_width(
+            left=TableChar.CENTER_LEFT,
+            horizontal=TableChar.HORIZONTAL,
+            intersection=TableChar.CENTER,
+            right=TableChar.CENTER_RIGHT,
+            horizontal_widths=self.__horizontal_line_widths,
+        )
+
+    @property
+    def label_line(self):
+        return TableLine.combined(
+            column.get_padded_item(key="label") for column in self.column_objs
         )
 
     @property
