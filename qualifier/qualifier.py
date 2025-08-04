@@ -159,9 +159,9 @@ class Table:
             TableColumn(
                 rows=column, label=label, alignment="center" if centered else "left"
             )
-            for column, label in zip(self.columns, self.column_obj_labels)
+            for column, label in zip(self.columns, self.__column_obj_labels)
         ]
-        self.horizontal_line_widths = [
+        self.__horizontal_line_widths = [
             column.width + column.padding for column in self.column_objs
         ]
 
@@ -180,7 +180,7 @@ class Table:
                 horizontal=TableChar.HORIZONTAL,
                 intersection=TableChar.CENTER,
                 right=TableChar.CENTER_RIGHT,
-                horizontal_widths=self.horizontal_line_widths,
+                horizontal_widths=self.__horizontal_line_widths,
             )
 
             yield header_line
@@ -191,7 +191,7 @@ class Table:
         yield self.bottom_line
 
     @property
-    def column_obj_labels(self):
+    def __column_obj_labels(self):
         if self.labels is None:
             return [None] * len(self.columns)
 
@@ -204,7 +204,7 @@ class Table:
             horizontal=TableChar.HORIZONTAL,
             intersection=TableChar.TOP_MIDDLE,
             right=TableChar.TOP_RIGHT,
-            horizontal_widths=self.horizontal_line_widths,
+            horizontal_widths=self.__horizontal_line_widths,
         )
 
     @property
@@ -214,7 +214,7 @@ class Table:
             horizontal=TableChar.HORIZONTAL,
             intersection=TableChar.BOTTOM_MIDDLE,
             right=TableChar.BOTTOM_RIGHT,
-            horizontal_widths=self.horizontal_line_widths,
+            horizontal_widths=self.__horizontal_line_widths,
         )
 
     @property
