@@ -148,36 +148,23 @@ def make_table(
     COLUMN_PADDING = 2
     COLUMN_ALIGNMENT: Alignment = "center" if centered else "left"
 
-    top_line = join(
-        str(TableChar.TOP_LEFT),
-        join(
-            *(
-                #
-                str(TableChar.HORIZONTAL) * (column.width + COLUMN_PADDING)
-                for column in column_objs
-            ),
-            sep=str(TableChar.TOP_MIDDLE),
-        ),
-        str(TableChar.TOP_RIGHT),
-        sep="",
-    )
-    bottom_line = join(
-        str(TableChar.BOTTOM_LEFT),
-        join(
-            *(
-                #
-                str(TableChar.HORIZONTAL) * (column.width + COLUMN_PADDING)
-                for column in column_objs
-            ),
-            sep=str(TableChar.BOTTOM_MIDDLE),
-        ),
-        str(TableChar.BOTTOM_RIGHT),
-        sep="",
-    )
-
     def get_full_width_line(
-        left: str, horizontal: str, intersection: str, right: str
-    ): ...
+        *, left: str, horizontal: str, intersection: str, right: str
+    ):
+        line = join(
+            left,
+            join(
+                *(
+                    horizontal * (column.width + COLUMN_PADDING)
+                    for column in column_objs
+                ),
+                sep=intersection,
+            ),
+            right,
+            sep="",
+        )
+
+        return line
 
     def get_combined_line(padded_items_iter: Iterable[str]):
         line = join(
@@ -191,6 +178,19 @@ def make_table(
         )
 
         return line
+
+    top_line = get_full_width_line(
+        left=str(TableChar.TOP_LEFT),
+        horizontal=str(TableChar.HORIZONTAL),
+        intersection=str(TableChar.TOP_MIDDLE),
+        right=str(TableChar.TOP_RIGHT),
+    )
+    bottom_line = get_full_width_line(
+        left=str(TableChar.BOTTOM_LEFT),
+        horizontal=str(TableChar.HORIZONTAL),
+        intersection=str(TableChar.BOTTOM_MIDDLE),
+        right=str(TableChar.BOTTOM_RIGHT),
+    )
 
     row_lines = (
         get_combined_line(
@@ -208,18 +208,11 @@ def make_table(
                 column.get_padded_item(key="label", alignment=COLUMN_ALIGNMENT)
                 for column in column_objs
             )
-            header_bottom_line = join(
-                str(TableChar.CENTER_LEFT),
-                join(
-                    *(
-                        #
-                        str(TableChar.HORIZONTAL) * (column.width + COLUMN_PADDING)
-                        for column in column_objs
-                    ),
-                    sep=str(TableChar.CENTER),
-                ),
-                str(TableChar.CENTER_RIGHT),
-                sep="",
+            header_bottom_line = get_full_width_line(
+                left=str(TableChar.CENTER_LEFT),
+                horizontal=str(TableChar.HORIZONTAL),
+                intersection=str(TableChar.CENTER),
+                right=str(TableChar.CENTER_RIGHT),
             )
 
             yield header_line
