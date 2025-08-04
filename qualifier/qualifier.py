@@ -32,6 +32,7 @@ class TableColumn:
         rows: Iterable[Any],
         label: Optional[Any] = None,
         alignment: Literal["left", "right", "center"],
+        padding=2,
     ):
         self.rows = [str(row) for row in rows]
 
@@ -40,6 +41,7 @@ class TableColumn:
             self.label = str(label)
 
         self.alignment = alignment
+        self.padding = padding
 
     def __repr__(self):
         delimited_rows = ", ".join(self.rows)
@@ -130,8 +132,6 @@ def make_table(
         for column, label in zip(columns, labels_for_column_objs)
     ]
 
-    COLUMN_PADDING = 2
-
     def get_full_width_line(
         *, left: str, horizontal: str, intersection: str, right: str
     ):
@@ -139,7 +139,7 @@ def make_table(
             left,
             join(
                 *(
-                    horizontal * (column.width + COLUMN_PADDING)
+                    horizontal * (column.width + column.padding)
                     for column in column_objs
                 ),
                 sep=intersection,
@@ -286,4 +286,6 @@ def example3():
 
 
 if __name__ == "__main__":
+    example1()
+    example2()
     example3()
