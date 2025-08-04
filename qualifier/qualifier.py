@@ -101,23 +101,6 @@ def join(*strings: str, sep=" "):
     return sep.join(strings)
 
 
-def get_longest(strings: Iterable[str]):
-    longest = None
-
-    for string in strings:
-        if longest is None:
-            longest = string
-            continue
-
-        if len(string) > len(longest):
-            longest = string
-
-    if longest is None:
-        raise ValueError("Cannot find longest string")
-
-    return longest
-
-
 def make_table(
     rows: List[List[Any]], labels: Optional[List[Any]] = None, centered: bool = False
 ) -> str:
